@@ -1,0 +1,6 @@
+{
+  "name": "Byasakshetra Samaj",
+  "description": "Official bilingual (Odia & English) community portal for Byasakshetra Brahmana Samaj, Jhirpani, Rourkela — Member Registration, A4 PDF Export, Digital ID Cards, Matrimonial Assistant, and Blood Donation Network.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

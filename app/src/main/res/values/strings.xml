@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Byasakshetra Samaj</string>
+    <string name="samaj_name_en">BYASAKSHETRA BRAHMANA SAMAJ</string>
+    <string name="samaj_name_or">ବ୍ୟାସକ୍ଷେତ୍ର ବ୍ରାହ୍ମଣ ସମାଜ</string>
+    <string name="samaj_office">Office: Jhirpani, Rourkela, Sundargarh - 769042</string>
+    <string name="samaj_office_or">କାର୍ଯ୍ୟାଳୟ: ଝିରପାଣି, ରାଉରକେଲା, ସୁନ୍ଦରଗଡ଼ - ୭୬୯୦୪୨</string>
+    <string name="samaj_email">bkbs.2724@gmail.com</string>
+    <string name="sacred_invocation">॥ ଶ୍ରୀ ଗଣେଶାୟ ନମଃ ॥   ॥ ଶ୍ରୀ ବ୍ରହ୍ମଣେ ନମଃ ॥</string>
+    <string name="sacred_motto">॥ ସଂଘେ ଶକ୍ତିଃ କଳୌ ଯୁଗେ ॥</string>
+    <string name="sacred_motto_en">Strength Lies in Unity in the Kali Yuga</string>
+
+    <!-- Tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_form">Form</string>
+    <string name="tab_records">Records</string>
+    <string name="tab_marriage">Vivaha</string>
+    <string name="tab_blood">Blood</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_samaj_seal">Byasakshetra Brahmana Samaj Heritage Seal</string>
+    <string name="cd_hero_banner">Vedavyas Temple and River Confluence at Dawn</string>
+    <string name="cd_passport_photo">Member Passport Photo</string>
+    <string name="cd_family_photo">Joint Family Photograph</string>
+    <string name="cd_qr_code">Member Verification QR Code</string>
+    <string name="cd_back">Navigate Back</string>
+</resources>
