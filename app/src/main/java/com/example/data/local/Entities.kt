@@ -1,14 +1,11 @@
 package com.example.data.local
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
 import com.example.data.model.FamilyMemberItem
 import org.json.JSONArray
 import org.json.JSONObject
 
-@Entity(tableName = "member_forms")
 data class MemberFormEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
+    val id: Long = 0L,
     val serialNumber: String = "",
     val applicationDate: String = "",
     val membershipCategory: String = "ସାଧାରଣ (Ordinary)",
@@ -176,11 +173,10 @@ data class MemberFormEntity(
     }
 }
 
-@Entity(tableName = "matrimonial_profiles")
 data class MatrimonialProfileEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
+    val id: Long = 0L,
     val linkedMemberSerial: String = "",
-    val profileType: String = "ବର / Groom", // "ବର / Groom" or "କନ୍ୟା / Bride"
+    val profileType: String = "ବର / Groom",
     val fullName: String = "",
     val dob: String = "",
     val age: String = "",
@@ -199,9 +195,8 @@ data class MatrimonialProfileEntity(
     val createdAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "blood_donors")
 data class BloodDonorEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
+    val id: Long = 0L,
     val linkedMemberSerial: String = "",
     val donorName: String = "",
     val bloodGroup: String = "",
@@ -214,15 +209,14 @@ data class BloodDonorEntity(
     val createdAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "blood_requests")
 data class BloodRequestEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
+    val id: Long = 0L,
     val patientName: String = "",
     val bloodGroup: String = "",
     val unitsRequired: String = "1",
     val hospitalName: String = "",
     val wardOrBed: String = "",
-    val urgency: String = "ଜରୁରୀ / Urgent", // "ଅତି ଜରୁରୀ / Critical" or "ଜରୁରୀ / Urgent"
+    val urgency: String = "ଜରୁରୀ / Urgent",
     val attendantName: String = "",
     val attendantPhone: String = "",
     val notes: String = "",
