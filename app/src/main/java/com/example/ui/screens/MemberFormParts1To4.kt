@@ -66,9 +66,10 @@ fun FormPart1HeadDetails(
 
         BilingualTextField(
             value = draft.fullName,
-            onValueChange = { v -> viewModel.updateDraft { it.copy(fullName = v) } },
+            onValueChange = { v -> viewModel.updateDraft { it.copy(fullName = v, nameError = null) } },
             label = "ସମ୍ପୂର୍ଣ୍ଣ ନାମ / Full Name *",
             placeholder = "e.g., Pandit Ramesh Chandra Panda",
+            errorMessage = draft.nameError,
             tag = "field_full_name"
         )
 
@@ -226,12 +227,14 @@ fun FormPart1HeadDetails(
                 viewModel.updateDraft { state ->
                     state.copy(
                         mobileNumber = clean,
+                        mobileError = null,
                         whatsappNumber = if (state.whatsappSameAsMobile) clean else state.whatsappNumber
                     )
                 }
             },
             label = "ମୋବାଇଲ୍ ନମ୍ବର / Mobile Number *",
             keyboardType = KeyboardType.Phone,
+            errorMessage = draft.mobileError,
             tag = "field_mobile_number"
         )
 
@@ -277,6 +280,16 @@ fun FormPart1HeadDetails(
                 keyboardType = KeyboardType.Phone
             )
         }
+
+        BilingualTextField(
+            value = draft.emailAddress,
+            onValueChange = { v -> viewModel.updateDraft { it.copy(emailAddress = v, emailError = null) } },
+            label = "ଇମେଲ୍ ଠିକଣା / Email Address (Optional)",
+            placeholder = "name@example.com",
+            keyboardType = KeyboardType.Email,
+            errorMessage = draft.emailError,
+            tag = "field_email_address"
+        )
     }
 }
 

@@ -91,7 +91,9 @@ object OfficialPdfGenerator {
                 "ପରିଚୟ ପତ୍ର / ID Proof" to "${form.idProofType}: ${form.idProofNumber}".trimEnd(':', ' '),
                 "ଆଧାର ନଂ / Aadhaar No." to form.aadhaarNumber,
                 "ମୋବାଇଲ୍ / Mobile" to form.mobileNumber,
-                "ହ୍ୱାଟ୍ସଆପ୍ / WhatsApp" to if (form.whatsappSameAsMobile) form.mobileNumber else form.whatsappNumber
+                "ହ୍ୱାଟ୍ସଆପ୍ / WhatsApp" to if (form.whatsappSameAsMobile) form.mobileNumber else form.whatsappNumber,
+                "ଇମେଲ୍ / Email Address" to form.emailAddress,
+                "ଆବେଦନ ତାରିଖ / Date" to form.applicationDate
             )
         )
 

@@ -1,11 +1,27 @@
 package com.example.data.local
 
+import androidx.room.ColumnInfo
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.Relation
 import com.example.data.model.FamilyMemberItem
 import org.json.JSONArray
 import org.json.JSONObject
 
+@Entity(
+    tableName = "member_forms",
+    indices = [
+        Index(value = ["serialNumber"], unique = true),
+        Index(value = ["fullName"]),
+        Index(value = ["bloodGroup"]),
+        Index(value = ["mobileNumber"])
+    ]
+)
 data class MemberFormEntity(
-    val id: Long = 0L,
+    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
     val serialNumber: String = "",
     val applicationDate: String = "",
     val membershipCategory: String = "ସାଧାରଣ (Ordinary)",
@@ -34,6 +50,8 @@ data class MemberFormEntity(
     val mobileNumber: String = "",
     val whatsappSameAsMobile: Boolean = true,
     val whatsappNumber: String = "",
+    @ColumnInfo(defaultValue = "")
+    val emailAddress: String = "",
 
     // Part 2: Address & Kula Parampara (ଭାଗ-୨)
     val permanentAddress: String = "",
@@ -173,10 +191,11 @@ data class MemberFormEntity(
     }
 }
 
+@Entity(tableName = "matrimonial_profiles")
 data class MatrimonialProfileEntity(
-    val id: Long = 0L,
+    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
     val linkedMemberSerial: String = "",
-    val profileType: String = "ବର / Groom",
+    val profileType: String = "ବର / Groom", // "ବର / Groom" or "କନ୍ୟା / Bride"
     val fullName: String = "",
     val dob: String = "",
     val age: String = "",
@@ -195,8 +214,9 @@ data class MatrimonialProfileEntity(
     val createdAt: Long = System.currentTimeMillis()
 )
 
+@Entity(tableName = "blood_donors")
 data class BloodDonorEntity(
-    val id: Long = 0L,
+    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
     val linkedMemberSerial: String = "",
     val donorName: String = "",
     val bloodGroup: String = "",
@@ -209,17 +229,54 @@ data class BloodDonorEntity(
     val createdAt: Long = System.currentTimeMillis()
 )
 
+@Entity(tableName = "blood_requests")
 data class BloodRequestEntity(
-    val id: Long = 0L,
+    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
     val patientName: String = "",
     val bloodGroup: String = "",
     val unitsRequired: String = "1",
     val hospitalName: String = "",
     val wardOrBed: String = "",
-    val urgency: String = "ଜରୁରୀ / Urgent",
+    val urgency: String = "ଜରୁରୀ / Urgent", // "ଅତି ଜରୁରୀ / Critical" or "ଜରୁରୀ / Urgent"
     val attendantName: String = "",
     val attendantPhone: String = "",
     val notes: String = "",
     val isFulfilled: Boolean = false,
     val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "family_members",
+    foreignKeys = [
+        ForeignKey(
+            entity = MemberFormEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["memberFormId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index(value = ["memberFormId"]), Index(value = ["bloodGroup"])]
+)
+data class FamilyMemberEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
+    val memberFormId: Long,
+    val name: String = "",
+    val relation: String = "",
+    val gender: String = "",
+    val age: String = "",
+    val maritalStatus: String = "",
+    val education: String = "",
+    val occupation: String = "",
+    val bloodGroup: String = "",
+    val idNumber: String = "",
+    val mobile: String = ""
+)
+
+data class MemberWithFamily(
+    @Embedded val member: MemberFormEntity,
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "memberFormId"
+    )
+    val familyMembers: List<FamilyMemberEntity>
 )

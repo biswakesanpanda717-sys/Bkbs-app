@@ -172,6 +172,7 @@ fun BilingualTextField(
     minLines: Int = 1,
     trailingIcon: @Composable (() -> Unit)? = null,
     readOnly: Boolean = false,
+    errorMessage: String? = null,
     tag: String? = null
 ) {
     val fieldModifier = if (tag != null) modifier.fillMaxWidth().testTag(tag) else modifier.fillMaxWidth()
@@ -187,6 +188,17 @@ fun BilingualTextField(
         },
         placeholder = if (placeholder.isNotBlank()) {
             { Text(placeholder, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)) }
+        } else null,
+        isError = !errorMessage.isNullOrBlank(),
+        supportingText = if (!errorMessage.isNullOrBlank()) {
+            {
+                Text(
+                    text = errorMessage,
+                    fontFamily = OdiaFontFamily,
+                    fontSize = 11.5.sp,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
         } else null,
         modifier = fieldModifier,
         singleLine = singleLine,

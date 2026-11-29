@@ -4,10 +4,12 @@ import com.example.data.local.BloodDonorDao
 import com.example.data.local.BloodDonorEntity
 import com.example.data.local.BloodRequestDao
 import com.example.data.local.BloodRequestEntity
+import com.example.data.local.FamilyMemberEntity
 import com.example.data.local.MatrimonialDao
 import com.example.data.local.MatrimonialProfileEntity
 import com.example.data.local.MemberFormDao
 import com.example.data.local.MemberFormEntity
+import com.example.data.local.MemberWithFamily
 import com.example.data.model.ApprovalStatus
 import com.example.data.model.SamajConstants
 import com.example.data.model.SamajStats
@@ -22,9 +24,15 @@ class SamajRepository(
     private val bloodRequestDao: BloodRequestDao
 ) {
     val allMemberForms: Flow<List<MemberFormEntity>> = memberFormDao.getAllForms()
+    val allMembersWithFamily: Flow<List<MemberWithFamily>> = memberFormDao.getAllMembersWithFamily()
     val allMatrimonialProfiles: Flow<List<MatrimonialProfileEntity>> = matrimonialDao.getAllProfiles()
     val allBloodDonors: Flow<List<BloodDonorEntity>> = bloodDonorDao.getAllDonors()
     val allBloodRequests: Flow<List<BloodRequestEntity>> = bloodRequestDao.getAllRequests()
+
+    fun searchMembers(query: String): Flow<List<MemberFormEntity>> = memberFormDao.searchMembers(query)
+
+    fun getMembersByBloodGroup(bloodGroup: String): Flow<List<MemberFormEntity>> =
+        memberFormDao.getMembersByBloodGroup(bloodGroup)
 
     val liveStats: Flow<SamajStats> = combine(
         allMemberForms,
@@ -63,9 +71,10 @@ class SamajRepository(
             form.serialNumber
         }
         val now = System.currentTimeMillis()
+        val parsedFamily = form.getFamilyMembers()
         val entityToSave = form.copy(
             serialNumber = serial,
-            totalMembersCount = (1 + form.getFamilyMembers().size).coerceAtLeast(1),
+            totalMembersCount = (1 + parsedFamily.size).coerceAtLeast(1),
             updatedAt = now,
             createdAt = if (form.id == 0L) now else form.createdAt
         )
@@ -77,6 +86,28 @@ class SamajRepository(
             entityToSave.id
         }
         val savedForm = entityToSave.copy(id = savedId)
+
+        // Sync normalized relational family_members table
+        memberFormDao.deleteFamilyMembersForForm(savedId)
+        if (parsedFamily.isNotEmpty()) {
+            memberFormDao.insertFamilyMembers(
+                parsedFamily.map { item ->
+                    FamilyMemberEntity(
+                        memberFormId = savedId,
+                        name = item.name.trim(),
+                        relation = item.relation.trim(),
+                        gender = item.gender,
+                        age = item.age.trim(),
+                        maritalStatus = item.maritalStatus,
+                        education = item.education.trim(),
+                        occupation = item.occupation.trim(),
+                        bloodGroup = item.bloodGroup.trim(),
+                        idNumber = item.idNumber.trim(),
+                        mobile = item.mobile.trim()
+                    )
+                }
+            )
+        }
 
         // Sync Part 4 Blood Donors (Donor 1 & Donor 2) into Blood Donor Directory automatically
         bloodDonorDao.deleteByLinkedSerial(serial)

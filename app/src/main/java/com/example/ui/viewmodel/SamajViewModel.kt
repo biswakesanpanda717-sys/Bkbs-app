@@ -62,6 +62,7 @@ data class FormDraftState(
     val mobileNumber: String = "",
     val whatsappSameAsMobile: Boolean = true,
     val whatsappNumber: String = "",
+    val emailAddress: String = "",
 
     // Part 2
     val permanentAddress: String = "",
@@ -122,6 +123,13 @@ data class FormDraftState(
     val drawnSignaturePath: String = "",
 
     val activePartIndex: Int = 0, // 0..7 for Parts 1..8
+    val isQuickMode: Boolean = false,
+    val registerSelfAsBloodDonor: Boolean = true,
+    val nameError: String? = null,
+    val mobileError: String? = null,
+    val emailError: String? = null,
+    val bloodGroupError: String? = null,
+    val addressError: String? = null,
     val isSaving: Boolean = false
 ) {
     val totalMembersCount: Int
@@ -155,6 +163,7 @@ data class FormDraftState(
         mobileNumber = mobileNumber.trim(),
         whatsappSameAsMobile = whatsappSameAsMobile,
         whatsappNumber = if (whatsappSameAsMobile) mobileNumber.trim() else whatsappNumber.trim(),
+        emailAddress = emailAddress.trim(),
         permanentAddress = permanentAddress.trim(),
         localHouseQuarter = localHouseQuarter.trim(),
         localArea = localArea.trim(),
@@ -234,6 +243,7 @@ data class FormDraftState(
             mobileNumber = e.mobileNumber,
             whatsappSameAsMobile = e.whatsappSameAsMobile,
             whatsappNumber = e.whatsappNumber,
+            emailAddress = e.emailAddress,
             permanentAddress = e.permanentAddress,
             localHouseQuarter = e.localHouseQuarter,
             localArea = e.localArea,
@@ -436,21 +446,50 @@ class SamajViewModel(application: Application) : AndroidViewModel(application) {
 
     fun saveCurrentForm(generatePdf: Boolean) {
         val current = _formDraft.value
-        if (current.fullName.isBlank()) {
-            _feedback.value = UserFeedbackEvent(
-                message = "ଦୟାକରି ପରିବାର ମୁଖ୍ୟଙ୍କ ସମ୍ପୂର୍ଣ୍ଣ ନାମ ଲେଖନ୍ତୁ / Please enter Head of Family Full Name (Part 1)"
+        val digitsOnlyMobile = current.mobileNumber.filter { it.isDigit() }
+        val emailClean = current.emailAddress.trim()
+
+        val nameErr = if (current.fullName.isBlank()) "ସମ୍ପୂର୍ଣ୍ଣ ନାମ ଆବଶ୍ୟକ / Full Name is required" else null
+        val mobileErr = when {
+            current.mobileNumber.isBlank() -> "ମୋବାଇଲ୍ ନମ୍ବର ଆବଶ୍ୟକ / Mobile Number is required"
+            digitsOnlyMobile.length < 10 -> "୧୦ ଅଙ୍କ ବିଶିଷ୍ଟ ବୈଧ ମୋବାଇଲ୍ ନମ୍ବର ଦିଅନ୍ତୁ / Enter valid 10-digit mobile"
+            else -> null
+        }
+        val emailErr = if (emailClean.isNotBlank() && !android.util.Patterns.EMAIL_ADDRESS.matcher(emailClean).matches()) {
+            "ବୈଧ ଇମେଲ୍ ଠିକଣା ଦିଅନ୍ତୁ / Enter a valid email address"
+        } else null
+        val bloodErr = if (current.isQuickMode && current.bloodGroup.isBlank()) {
+            "ରକ୍ତ ବର୍ଗ ବାଛନ୍ତୁ / Please select Blood Group"
+        } else null
+        val addressErr = if (
+            current.isQuickMode &&
+            current.localArea.isBlank() &&
+            current.localHouseQuarter.isBlank() &&
+            current.permanentAddress.isBlank()
+        ) {
+            "ସ୍ଥାନୀୟ କିମ୍ବା ସ୍ଥାୟୀ ଠିକଣା ଲେଖନ୍ତୁ / Please enter Local or Permanent Address"
+        } else null
+
+        _formDraft.update {
+            it.copy(
+                nameError = nameErr,
+                mobileError = mobileErr,
+                emailError = emailErr,
+                bloodGroupError = bloodErr,
+                addressError = addressErr
             )
-            _formDraft.update { it.copy(activePartIndex = 0) }
+        }
+
+        if (nameErr != null || mobileErr != null || emailErr != null || bloodErr != null || addressErr != null) {
+            val firstMsg = nameErr ?: mobileErr ?: emailErr ?: bloodErr ?: addressErr ?: "Please check required fields"
+            _feedback.value = UserFeedbackEvent(message = firstMsg)
+            if (!current.isQuickMode) {
+                _formDraft.update { it.copy(activePartIndex = 0) }
+            }
             return
         }
-        if (current.mobileNumber.isBlank()) {
-            _feedback.value = UserFeedbackEvent(
-                message = "ଦୟାକରି ମୋବାଇଲ୍ ନମ୍ବର ଲେଖନ୍ତୁ / Please enter Mobile Number (Part 1)"
-            )
-            _formDraft.update { it.copy(activePartIndex = 0) }
-            return
-        }
-        if (!current.declarationAccepted) {
+
+        if (!current.isQuickMode && !current.declarationAccepted) {
             _feedback.value = UserFeedbackEvent(
                 message = "ଦୟାକରି ଭାଗ-୮ ଘୋଷଣାପତ୍ର ସ୍ୱୀକାର କରନ୍ତୁ / Please accept the Declaration in Part 8"
             )
@@ -460,8 +499,20 @@ class SamajViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch {
             _formDraft.update { it.copy(isSaving = true) }
+            val preparedDraft = if (current.isQuickMode) {
+                current.copy(
+                    declarationAccepted = true,
+                    typedSignature = current.typedSignature.ifBlank { current.fullName.trim() },
+                    bloodDonor1Name = if (current.registerSelfAsBloodDonor && current.bloodDonor1Name.isBlank()) current.fullName.trim() else current.bloodDonor1Name,
+                    bloodDonor1Group = if (current.registerSelfAsBloodDonor && current.bloodDonor1Group.isBlank()) current.bloodGroup.trim() else current.bloodDonor1Group,
+                    bloodDonor1Mobile = if (current.registerSelfAsBloodDonor && current.bloodDonor1Mobile.isBlank()) current.mobileNumber.trim() else current.bloodDonor1Mobile
+                )
+            } else {
+                current
+            }
+
             val savedEntity = withContext(Dispatchers.IO) {
-                repository.saveMemberForm(current.toEntity())
+                repository.saveMemberForm(preparedDraft.toEntity())
             }
             val pdfResult = if (generatePdf) {
                 withContext(Dispatchers.IO) {
@@ -475,7 +526,10 @@ class SamajViewModel(application: Application) : AndroidViewModel(application) {
             val nextSerial = withContext(Dispatchers.IO) {
                 repository.generateNextSerialNumber()
             }
-            _formDraft.value = FormDraftState(serialNumber = nextSerial)
+            _formDraft.value = FormDraftState(
+                serialNumber = nextSerial,
+                isQuickMode = current.isQuickMode
+            )
 
             val msg = when {
                 pdfResult != null && pdfResult.success ->
